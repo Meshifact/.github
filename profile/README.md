@@ -1,100 +1,69 @@
 # Meshifact
 
-Meshifact is a decentralized artifact distribution system.
+Meshifact lets small game teams share builds directly between their own computers, without paying
+for a file server.
 
-## Overview
+Someone publishes a build, teammates download it from whoever already has it, and every download
+adds another copy to download from.
 
-Meshifact lets authorized devices share artifacts over a peer-to-peer network.
+## What it does
 
-A device can:
+* **Publish and pull builds.** A build is a folder or file with a permanent name and build ID, such
+  as `game@1234`.
+* **Organise them.** Put builds on branches such as `main` and `stable`, promote or roll back
+  without uploading again, and add labels such as `win64`.
+* **See what is available.** Every computer serves a page listing the team's builds and how many
+  peers have each one.
+* **Share a link.** Teammates open the build in their own copy of Meshifact.
+* **Keep working through an outage.** Members can still connect, publish and pull while the primary
+  server is down, until their membership is due for renewal (14 days by default).
 
-* Publish an artifact
-* Find an artifact
-* Download an artifact
-* Share an artifact with other devices
+## How it works
 
-## Architecture
+### Joining
+One computer is the team's **primary**. It invites people, signs them in, and gives each device a
+signed membership certificate. Devices check each other's certificates themselves, so only members
+can join and the primary does not have to be online.
 
-Meshifact has two main parts:
+### Moving data
+Builds travel directly between members' computers, encrypted. When both sides are behind home
+routers, Meshifact tries to open a direct path between them. If that fails, the primary relays the
+encrypted traffic without storing it.
 
-* Control plane
-* Data plane
-
-### Control plane
-The control plane determines which devices can join the network and which artifacts they can access.
-
-The control plane manages:
-
-* User authentication
-* Device authentication
-* Device registration
-* Access control
-* Device revocation
-* System policy
-
-
-
-### Data plane
-The data plane moves artifact data between devices.
-
-The data plane provides:
-
-* Peer discovery
-* Artifact discovery
-* Artifact transfer
-* Local artifact storage
-* Data verification
-
-## Content Addressing
-Meshifact uses content addressing for artifacts.
-
-Each artifact has a content identifier.
-The identifier represents the artifact content.
-
-This provides:
-
-* Content integrity
-* Duplicate detection
-* Reliable artifact identification
-
-## Peer Network
-Only authorized devices can join a Meshifact network.
-
-Each device has a unique device identity.
-
-The system can revoke a device when it is no longer allowed to use the network.
-
-Artifact data moves between authorized peers.
+### Checking data
+Files are split into chunks named by their content, using IPFS-style content identifiers. Every
+chunk is verified on arrival, and identical files are stored only once.
 
 ## Technology
-Meshifact uses:
 
-* TypeScript
-* Node.js
+* TypeScript and Node.js
 * libp2p
-* Helia
-* IPFS content addressing
+* IPFS-style content addressing
 
-## Project Structure
+## Repositories
 
-| Repository | Purpose                               |
-| ---------- | ------------------------------------- |
-| `node`     | Meshifact node and artifact functions |
-| `daemon`   | Runs a Meshifact node as a service    |
-| `cli`      | Command line interface                |
-| `client`   | Desktop client                        |
+| Repository | Purpose |
+| ---------- | ------- |
+| `node`     | Runs on every computer: storage, peer connections, sign-in, web page and Windows installer |
+| `cli`      | The `meshifact` command |
+| `links`    | Static page that opens shared build links |
+| `skills`   | Agent skills for working on Meshifact |
+| `client`   | Desktop client (planned) |
 
-## Project Status
-Meshifact is under development.
+Some repositories are still private while the project is being tested.
 
-The current development goals are:
+## Project status
 
-* Peer discovery
-* Artifact publishing
-* Artifact discovery
-* Artifact download
-* Content verification
-* Device authentication
-* Access control
-* Windows support
-* Linux support
+Meshifact is in early development and has no public release yet.
+
+**Working:** invites and password sign-in, publishing and pulling, branches and labels, web page,
+share links, relaying, Windows installer and update checks.
+
+**Planned:**
+
+* Extra admin machines that can stand in for the primary
+* Immediate removal of people and devices across the network
+* Authentik sign-in for admin changes
+* Restricted CI accounts, always-on mirrors, and import from S3 or a folder
+* Automatic clean-up of old builds
+* Linux packages
